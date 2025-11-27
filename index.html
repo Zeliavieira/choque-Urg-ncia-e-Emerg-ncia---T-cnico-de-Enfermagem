@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz Urgência e Emergência - Técnico de Enfermagem</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--accent:#0b74de;--good:#1e7e34;--bad:#c82333;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#eef6ff 0%,var(--bg) 100%);margin:0;padding:24px;color:#0f1724}
+    .container{max-width:980px;margin:0 auto}
+    header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted)}
+    .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 20px rgba(12,24,54,0.06);margin-top:16px}
+    .question{padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid #eef2f7}
+    .q-title{font-weight:600;margin-bottom:8px}
+    .options{display:flex;flex-direction:column;gap:8px}
+    label.option{background:#f8fbff;padding:10px;border-radius:8px;display:flex;gap:10px;align-items:flex-start;border:1px solid transparent;cursor:pointer}
+    input[type=radio]{margin-top:4px}
+    button#submit{background:var(--accent);color:#fff;border:0;padding:12px 16px;border-radius:10px;font-weight:600;cursor:pointer}
+    button#submit[disabled]{opacity:0.6;cursor:not-allowed}
+    .results{margin-top:16px;padding:12px;border-radius:10px}
+    .correct{color:var(--good);font-weight:700}
+    .incorrect{color:var(--bad);font-weight:700}
+    .explanation{margin-top:8px;color:var(--muted)}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .small{font-size:13px;color:var(--muted)}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+    @media (max-width:600px){body{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Quiz: Urgência e Emergência - Técnico de Enfermagem</h1>
+        <p class="lead">Responda todas as questões e clique em <strong>Enviar</strong> para ver o gabarito comentado.</p>
+      </div>
+    </header>
+
+    <div class="card" id="quizCard">
+      <div class="meta">
+        <div class="small">Questões: <span id="totalQuestions">0</span></div>
+        <div class="small">Pontuação: <span id="score">0</span></div>
+      </div>
+
+      <form id="quizForm">
+        <!-- as questões serão injetadas aqui -->
+      </form>
+
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button id="submit" type="button">Enviar respostas</button>
+        <button id="reset" type="button">Reiniciar quiz</button>
+      </div>
+
+      <div id="feedback"></div>
+
+    </div>
+
+    <footer>
+      Gabarito e comentários baseados em condutas padrão de urgência e emergência (2025). Use como material de estudo.
+    </footer>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        id:1,
+        q:`Durante triagem de um paciente em UBS, o técnico registra PA de 190x110 mmHg (verificado 2x), pulso irregular e FR de 29 irpm. Paciente consciente e orientado. Qual a melhor conduta?`,
+        options:[
+          'Aguardar 30 minutos e repetir os sinais vitais para comparar.',
+          'Encaminhar o paciente para UPA 24 horas.',
+          'Comunicar imediatamente à enfermeira e equipe médica, considerando emergência hipertensiva.',
+          'Posicionar o paciente em posição de Trendelenburg.'
+        ],
+        answer:2,
+        explanation:'PA muito elevada (190/110) associada a pulso irregular e taquipneia: comunicar imediatamente à equipe (pode configurar emergência hipertensiva ou outra emergência). Trendelenburg não é indicado; aguardar pode atrasar conduta.'
+      },
+      {
+        id:2,
+        q:`Paciente de 75 anos com sinais de desidratação grave (mucosas secas, PA baixa, taquicardia, oligúria) após diarreia persistente. Conduta inicial mais adequada?`,
+        options:[
+          'Ajustar dieta e oferecer líquidos orais.',
+          'Administrar antibióticos de amplo espectro.',
+          'Reforçar uso de antidiarreicos.',
+          'Iniciar glicose IV.',
+          'Iniciar infusão IV de fluidos isotônicos e monitorar sinais vitais.'
+        ],
+        answer:4,
+        explanation:'Desidratação grave: reidratação intravenosa com cristaloides isotônicos (ex.: SF 0,9% ou Ringer) é a conduta inicial; monitorizar sinais vitais e diurese. Líquidos orais são para casos leves/moderados.'
+      },
+      {
+        id:3,
+        q:`Qual a posição mais indicada para um paciente em choque hipovolêmico?`,
+        options:[
+          'Decúbito ventral',
+          'Posição de Fowler',
+          'Trendelemburg',
+          'Decúbito lateral esquerdo'
+        ],
+        answer:2,
+        explanation:'Trendelemburg (elevação dos membros inferiores) é frequentemente usada para tentar aumentar o retorno venoso em choque hipovolêmico. Observação: seu uso deve ser criterioso e temporário.'
+      },
+      {
+        id:4,
+        q:`Analise as afirmativas sobre choque hipovolêmico: (1) A administração de vasopressores é o primeiro passo antes da reposição volêmica. (2) Classe II: perda de 750 a 1500 mL. (3) Sinais de hipoperfusão: pele fria e pegajosa, cianose e rebaixamento da consciência. Assinale (V/F).`,
+        options:[
+          'V – F – V',
+          'V – V – F',
+          'F – V – V',
+          'V – F – F',
+          'V – V – V'
+        ],
+        answer:2,
+        explanation:'A primeira afirmativa é F (vasopressores NÃO são primeiro passo; prioriza-se reposição volêmica). A definição de Classe II (perda 750–1500 mL) é correta. Sinais de hipoperfusão descritos também são verdadeiros. Sequência correta: F – V – V.'
+      },
+      {
+        id:5,
+        q:`Quanto à norepinefrina (noradrenalina) em bomba infusora: (1) Via exclusivamente EV, preferencialmente central. (2) Necessária monitorização contínua da PA. (3) Solução pode ultrapassar 24h. (V/F).`,
+        options:[
+          'F, F, F',
+          'V, F, F',
+          'V, V, V',
+          'V, V, F',
+          'F, F, V'
+        ],
+        answer:3,
+        explanation:'Via EV (preferencialmente central) e monitorização contínua da PA são verdadeiras. A troca da solução geralmente deve respeitar políticas locais e estabilidade farmacológica; a alternativa mais aceita é V, V, F (ou seja, não ultrapassar rotineiramente 24h sem checar), mas considerando as opções apresentadas, a mais correta é V, V, F.'
+      },
+      {
+        id:6,
+        q:`Paciente com anafilaxia (hipotensão, dispneia, edema de glote) após antibiótico. Medida prioritária:`,
+        options:[
+          'Decúbito dorsal e anti-histamínicos.',
+          'Iniciar ventilação com pressão positiva e dopamina.',
+          'Administrar adrenalina IM na face lateral da coxa, manter vias aéreas e iniciar expansão volêmica com cristaloides.',
+          'Suspender antibiótico e administrar corticoide IV como primeira medida.'
+        ],
+        answer:2,
+        explanation:'Adrenalina IM imediata é a medida prioritária em anafilaxia; manutenção de vias aéreas e reposição volêmica são parte da abordagem. Antihistamínicos/corticoides auxiliam, mas não substituem adrenalina.'
+      },
+      {
+        id:7,
+        q:`Vítima com queimaduras extensas em membros inferiores: conduta pré-hospitalar inicial mais adequada?`,
+        options:[
+          'Resfriar com SF gelado por 20 min e solução hipertônica IV.',
+          'Aplicar pomadas antimicrobianas e analgesia IV imediata.',
+          'Avaliar extensão e profundidade, iniciar reposição volêmica conforme fórmula de Parkland e proteger com curativo seco estéril.',
+          'Cobrir com curativo úmido e garantir acesso venoso central.'
+        ],
+        answer:2,
+        explanation:'Avaliar extensão/profundidade e iniciar reposição volêmica (Parkland) quando queimaduras extensas; proteger áreas com curativo seco estéril. Não usar soro gelado por tempo prolongado; solução hipertônica não é padrão.'
+      },
+      {
+        id:8,
+        q:`Vítima de acidente com choque hipovolêmico por hemorragia externa ativa. Conduta inicial mais adequada?`,
+        options:[
+          'Controlar hemorragia com compressão direta e, se necessário, torniquete; priorizar controle antes da expansão volêmica.',
+          'Aplicar torniquete proximal apenas se hemorragia não ceder com compressão e elevação.',
+          'Administrar cristaloides em alta vazão antes do controle do sangramento.',
+          'Trendelenburg e depois curativo compressivo.'
+        ],
+        answer:0,
+        explanation:'Controle da hemorragia (compressão direta e torniquete quando necessário) é prioritário; expansão volêmica segue mas sem atrasar o controle do sangramento.'
+      },
+      {
+        id:9,
+        q:`Choque hemorrágico classe III (homem adulto de estatura mediana): perda sanguínea:`,
+        options:[
+          'até 750 ml',
+          'mais que 2000 ml',
+          '1500 ml a 2000 ml',
+          '750 ml a 1500 ml'
+        ],
+        answer:2,
+        explanation:'Classe III corresponde tipicamente a perda de ~1500–2000 mL (sinais clínicos de taquicardia, hipotensão, alteração do nível de consciência).'
+      },
+      {
+        id:10,
+        q:`Tipos de choque (I hipovolêmico; II cardiogênico; III distributivo; IV obstrutivo). É verdadeiro o que se afirma em:`,
+        options:[
+          'I, II, III e IV',
+          'I apenas',
+          'I e II apenas',
+          'IV apenas',
+          'II apenas'
+        ],
+        answer:0,
+        explanation:'Os quatro tipos citados são categorias reconhecidas de choque.'
+      },
+      {
+        id:11,
+        q:`No ACCR (Acolhimento e Classificação de Risco) do SUS: quais assertivas estão corretas? (I, III e V são: considerar aspectos socioculturais; abordagem sindrômica; reclassificar após reavaliação).`,
+        options:[
+          'Apenas as assertivas I, III e V estão corretas.',
+          'Apenas as assertivas II e IV estão corretas.',
+          'Apenas as assertivas I, III e IV estão corretas.',
+          'Apenas as assertivas I, II e V estão corretas.',
+          'Todas as assertivas estão corretas.'
+        ],
+        answer:0,
+        explanation:'I, III e V são corretas: triagem considera aspectos clínicos e socioculturais; abordagem sindrômica é útil; reavaliação pode alterar prioridade. II e IV estão incorretas.'
+      },
+      {
+        id:12,
+        q:`Manejo do choque hipovolêmico: I) acesso venoso calibroso e cristaloides indicados; II) perfusão capilar dispensável se PA normal após fluidos; III) documentação deve incluir volumes e resposta. Está correto:`,
+        options:[
+          'II apenas',
+          'I e II apenas',
+          'I, II e III',
+          'I e III apenas'
+        ],
+        answer:3,
+        explanation:'I e III são corretas. Avaliação da perfusão capilar NÃO é dispensável mesmo que a PA normalize; monitorização contínua é necessária.'
+      },
+      {
+        id:13,
+        q:`Relacione tipos de choque com características: 1-Hipovolêmico; 2-Cardiogênico; 3-Distributivo; 4-Séptico. A: redução volemia; B: falha cardíaca; C: resposta inflamatória sistêmica; D: vasodilatação e redistribuição. Relação correta:`,
+        options:[
+          '1-A, 2-B, 3-D, 4-C',
+          '1-A, 2-D, 3-B, 4-C',
+          '1-C, 2-B, 3-D, 4-A',
+          '1-C, 2-D, 3-B, 4-A'
+        ],
+        answer:0,
+        explanation:'Hipovolêmico=A; cardiogênico=B; distributivo=D; séptico=C.'
+      },
+      {
+        id:14,
+        q:`Paciente com fratura exposta de fêmur e sinais de choque hipovolêmico. Conduta prioritária da equipe de enfermagem:`,
+        options:[
+          'Imobilizar o membro e administrar analgesia',
+          'Encaminhar direto pra cirurgia sem estabilização',
+          'Iniciar reposição volêmica imediata e monitorar sinais vitais',
+          'Lavar a ferida e prescrever antibióticos profiláticos'
+        ],
+        answer:2,
+        explanation:'Estabilização hemodinâmica (reposição volêmica) e monitorização são prioritárias; imobilização e controle da ferida também são importantes, mas a reposição imediata é essencial em choque.'
+      },
+      {
+        id:15,
+        q:`Completar: reconhecimento precoce e cuidado efetivo no atendimento do ______ podem salvar a vida, tratamento definitivo é reposição de líquidos ou sangue.`,
+        options:[
+          'choque hipovolêmico',
+          'choque cardiogênico',
+          'choque neurogênico',
+          'choque anafilático'
+        ],
+        answer:0,
+        explanation:'O texto refere-se ao choque hipovolêmico.'
+      },
+      {
+        id:16,
+        q:`Indicação clínica principal para uso do Ringer Lactato:`,
+        options:[
+          'Correção de hipercalemia grave (ausência de potássio)',
+          'Tratamento de hiponatremia',
+          'Reposição volêmica em estados hiperosmolares',
+          'Expansão volêmica em acidose metabólica leve a moderada (lactato como precursor de bicarbonato)'
+        ],
+        answer:3,
+        explanation:'Ringer Lactato é frequentemente usado para expansão volêmica e pode ajudar em acidose metabólica leve por metabolização do lactato em bicarbonato.'
+      },
+      {
+        id:17,
+        q:`Durante atendimento a paciente com suspeita de choque anafilático, técnico deve estar preparado para auxiliar na administração imediata de:`,
+        options:[
+          'Epinefrina intramuscular',
+          'Furosemida IV',
+          'Metoclopramida IM',
+          'Sulfato de magnésio IV'
+        ],
+        answer:0,
+        explanation:'Epinefrina IM é a medicação de primeira linha na anafilaxia.'
+      },
+      {
+        id:18,
+        q:`Paciente de 50 anos com hipotensão severa, taquicardia, pele fria e pegajosa, confusão mental. Tipo de choque e conduta correta:`,
+        options:[
+          'Choque hipovolêmico; administrar líquidos IV, monitorar PA e encaminhar para avaliação médica',
+          'Choque distributivo; administrar vasopressores e restringir líquidos',
+          'Choque cardiogênico; iniciar massagem cardíaca imediatamente',
+          'Choque obstrutivo; administrar líquidos e vasodilatadores'
+        ],
+        answer:0,
+        explanation:'Sinais (pele fria e pegajosa) e taquicardia sugerem choque hipovolêmico; conduta inclui reposição volêmica e monitorização.'
+      },
+      {
+        id:19,
+        q:`Adm. inicial na sepse grave (PA 80/50, lactato elevado, má perfusão):`,
+        options:[
+          'Administrar antibióticos após confirmação por hemoculturas',
+          'Realizar reposição volêmica com 30 mL/kg de solução cristaloide nas primeiras 3 horas',
+          'Priorizar uso de vasopressores antes da expansão volêmica',
+          'Transfusão sanguínea profilática'
+        ],
+        answer:1,
+        explanation:'Diretrizes recomendam reposição volêmica inicial (30 mL/kg cristaloide) e início precoce de antimicrobianos, sem aguardar confirmação laboratorial.'
+      },
+      {
+        id:20,
+        q:`Sobre hemorragia digestiva: conduta de enfermagem mais completa e adequada:`,
+        options:[
+          'Fowler + hidratação + antiácidos orais',
+          'Aferir sinais vitais, avaliar sinais de choque, jejum absoluto e preparar materiais para procedimentos diagnósticos/terapêuticos',
+          'Lavagem gástrica com soro gelado independente de orientação médica',
+          'Iniciar plasma fresco e vasopressores como medida inicial'
+        ],
+        answer:1,
+        explanation:'Manter jejum, monitorar sinais vitais e preparar suporte/diagnóstico (endoscopia) é apropriado; intervenções invasivas/medicamentosas seguem prescrição médica.'
+      }
+    ];
+
+    const form = document.getElementById('quizForm');
+    const totalQuestionsEl = document.getElementById('totalQuestions');
+    const scoreEl = document.getElementById('score');
+    const submitBtn = document.getElementById('submit');
+    const resetBtn = document.getElementById('reset');
+    const feedback = document.getElementById('feedback');
+
+    function renderQuiz(){
+      form.innerHTML = '';
+      questions.forEach((qq, idx) =>{
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.id = 'q-'+qq.id;
+
+        const title = document.createElement('div');
+        title.className = 'q-title';
+        title.innerHTML = (idx+1) + '. ' + qq.q;
+
+        const opts = document.createElement('div');
+        opts.className = 'options';
+
+        qq.options.forEach((opt, i)=>{
+          const label = document.createElement('label');
+          label.className = 'option';
+          label.htmlFor = `q${qq.id}_opt${i}`;
+
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'q'+qq.id;
+          radio.id = `q${qq.id}_opt${i}`;
+          radio.value = i;
+
+          const span = document.createElement('div');
+          span.innerHTML = '<strong>' + String.fromCharCode(65+i) + '.</strong> ' + opt;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          opts.appendChild(label);
+        });
+
+        div.appendChild(title);
+        div.appendChild(opts);
+        form.appendChild(div);
+      });
+
+      totalQuestionsEl.textContent = questions.length;
+    }
+
+    function grade(){
+      const formData = new FormData(form);
+      let score = 0;
+      feedback.innerHTML = '';
+
+      questions.forEach((qq, idx) =>{
+        const qDiv = document.getElementById('q-'+qq.id);
+        const selected = formData.get('q'+qq.id);
+        const userAns = selected === null ? null : Number(selected);
+
+        const resultDiv = document.createElement('div');
+        resultDiv.className = 'results card';
+
+        const heading = document.createElement('div');
+        heading.innerHTML = '<strong>Questão ' + (idx+1) + ':</strong>';
+        resultDiv.appendChild(heading);
+
+        const your = document.createElement('div');
+        if(userAns === null){
+          your.innerHTML = '<span class="incorrect">Não respondida.</span>';
+        } else if(userAns === qq.answer){
+          your.innerHTML = '<span class="correct">Resposta correta: ' + String.fromCharCode(65+qq.answer) + '</span>';
+          score += 1;
+        } else {
+          your.innerHTML = '<span class="incorrect">Resposta incorreta. Sua resposta: ' + String.fromCharCode(65+userAns) + ' — Correta: ' + String.fromCharCode(65+qq.answer) + '</span>';
+        }
+        resultDiv.appendChild(your);
+
+        const expl = document.createElement('div');
+        expl.className = 'explanation';
+        expl.textContent = qq.explanation;
+        resultDiv.appendChild(expl);
+
+        feedback.appendChild(resultDiv);
+      });
+
+      scoreEl.textContent = score + ' / ' + questions.length;
+      submitBtn.disabled = true;
+    }
+
+    submitBtn.addEventListener('click', ()=>{
+      feedback.innerHTML = '';
+      grade();
+      window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      form.reset();
+      feedback.innerHTML = '';
+      scoreEl.textContent = '0';
+      submitBtn.disabled = false;
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+
+    // inicializa
+    renderQuiz();
+  </script>
+</body>
+</html>
